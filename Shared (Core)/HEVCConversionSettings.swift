@@ -57,7 +57,7 @@ struct HEVCConversionSettings: Codable, Equatable, Sendable {
 
 enum HEVCConversionPreferences {
     static let key = "youtubeHEVCConversion"
-    static let appGroup = "group.wang.xiaolin.Downloader"
+    static let appGroup = "group.com.livestreamers.Downloader"
     static var sharedDefaults: UserDefaults { UserDefaults(suiteName: appGroup) ?? .standard }
 
     static func load(from defaults: UserDefaults = sharedDefaults) -> HEVCConversionSettings {

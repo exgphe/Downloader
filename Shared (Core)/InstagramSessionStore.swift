@@ -158,7 +158,7 @@ enum InstagramSessionStore {
             throw MediaSaveError(code: "instagramSessionConfiguration", message: "Instagram login sharing is unavailable in this build. Rebuild and install the complete Downloader app with its extensions.")
         }
         return [kSecClass as String: kSecClassGenericPassword,
-                kSecAttrService as String: "wang.xiaolin.Downloader.instagram-session",
+                kSecAttrService as String: "com.livestreamers.Downloader.instagram-session",
                 kSecAttrAccount as String: "safari-v1",
                 kSecAttrAccessGroup as String: group,
                 kSecAttrSynchronizable as String: false,

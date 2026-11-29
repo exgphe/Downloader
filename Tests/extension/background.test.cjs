@@ -212,9 +212,9 @@ test('popup session operations strip unrelated payload fields and never retain c
     assert.equal(status.ok, true);
     assert.equal(cleared.instagramSession.hasSession, false);
     assert.deepEqual(extension.native, [
-        {app: 'wang.xiaolin.Downloader', type: 'importInstagramSession', cookies: [sessionCookie({expires})]},
-        {app: 'wang.xiaolin.Downloader', type: 'instagramSession'},
-        {app: 'wang.xiaolin.Downloader', type: 'clearInstagramSession'}
+        {app: 'com.livestreamers.Downloader', type: 'importInstagramSession', cookies: [sessionCookie({expires})]},
+        {app: 'com.livestreamers.Downloader', type: 'instagramSession'},
+        {app: 'com.livestreamers.Downloader', type: 'clearInstagramSession'}
     ]);
     assert.deepEqual(extension.cookieReads, []);
     assert.deepEqual(extension.storageWrites, []);

@@ -8,7 +8,7 @@ import BackgroundTasks
 @MainActor
 final class BackgroundExecution {
     static let shared = BackgroundExecution()
-    private static let prefix = "wang.xiaolin.Downloader.continued."
+    private static let prefix = "com.livestreamers.Downloader.continued."
     private static let persistenceKey = "continuedProcessingRequests"
     private var current: [UUID: String] = [:]
     private var registered = Set<String>()

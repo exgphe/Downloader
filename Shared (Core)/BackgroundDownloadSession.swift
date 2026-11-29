@@ -4,8 +4,8 @@ import Foundation
 /// Resolution and media export still need an executing process.
 final class BackgroundDownloadSession: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
     static let shared = BackgroundDownloadSession()
-    static let appGroup = "group.wang.xiaolin.Downloader"
-    private static let identifierPrefix = "wang.xiaolin.Downloader.transfer."
+    static let appGroup = "group.com.livestreamers.Downloader"
+    private static let identifierPrefix = "com.livestreamers.Downloader.transfer."
 
     struct CompletedTransfer: Sendable {
         let jobID: UUID

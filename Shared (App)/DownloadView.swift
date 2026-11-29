@@ -66,7 +66,7 @@ struct DownloadView: View {
         .task {
             refreshInstagramSession()
 #if os(macOS)
-            extensionEnabled = (try? await SFSafariExtensionManager.stateOfSafariExtension(withIdentifier: "wang.xiaolin.Downloader.Extension"))?.isEnabled
+            extensionEnabled = (try? await SFSafariExtensionManager.stateOfSafariExtension(withIdentifier: "com.livestreamers.Downloader.Extension"))?.isEnabled
 #endif
         }
     }
@@ -251,7 +251,7 @@ struct DownloadView: View {
 
     private func openSettings() {
 #if os(macOS)
-        SFSafariApplication.showPreferencesForExtension(withIdentifier: "wang.xiaolin.Downloader.Extension") { error in
+        SFSafariApplication.showPreferencesForExtension(withIdentifier: "com.livestreamers.Downloader.Extension") { error in
             if let error { Task { @MainActor in interfaceError = error.localizedDescription } }
         }
 #else

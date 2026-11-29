@@ -4,7 +4,7 @@ import "./video-resolver.js";
 import "./instagram-session.js";
 
 const core = globalThis.DownloaderCore;
-const NATIVE_APP = "wang.xiaolin.Downloader";
+const NATIVE_APP = "com.livestreamers.Downloader";
 const activeTabs = new Map();
 const localize = (key, fallback) => browser.i18n.getMessage(key) || fallback;
 async function sendNative(message) {

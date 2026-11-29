@@ -37,7 +37,7 @@ API 与版本依据：[Cookie API 权限](https://developer.mozilla.org/en-US/do
 
 ## 后台处理与通信
 
-主 App 和 Share Extension 共用 App Group `group.wang.xiaolin.Downloader`。媒体清单、各任务状态和传输结果分别持久化；解析完成后并行提交全部媒体流到后台 URLSession。扩展关闭后，系统可继续传输并把后台事件交给宿主。宿主等待已经完成传输的合流、照片保存及状态写入结束，再调用系统的完成回调。每项媒体保存成功后记录进度，重试会跳过成功项，并重新解析过期链接。
+主 App 和 Share Extension 共用 App Group `group.com.livestreamers.Downloader`。媒体清单、各任务状态和传输结果分别持久化；解析完成后并行提交全部媒体流到后台 URLSession。扩展关闭后，系统可继续传输并把后台事件交给宿主。宿主等待已经完成传输的合流、照片保存及状态写入结束，再调用系统的完成回调。每项媒体保存成功后记录进度，重试会跳过成功项，并重新解析过期链接。
 
 iOS 26 起使用 `BGContinuedProcessingTask` 延续用户在前台发起的任务；iOS 27 使用新的异步提交 API。系统取消会停止任务与传输。系统可拒绝提交、终止扩展或中断后续处理，因此不能保证无限后台执行。强制划掉 App 后可能需要重新打开 Downloader；若任务仍显示传输中，可取消后重试。
 
@@ -62,7 +62,7 @@ Python 可用 `--platform macOS`、`--platform iOS`、`--platform visionOS` 限�
 | Downloader (iOS) | iOS 17 | Safari + Share |
 | Downloader (visionOS) | visionOS 26 | Safari + Share |
 
-选择自己的签名团队，并让 App、Safari 和 Share 的 App Group 与 Keychain Sharing 一致。登录共享组为 `$(AppIdentifierPrefix)wang.xiaolin.Downloader.instagram-session`，Info 中的 `DownloaderKeychainAccessGroup` 必须展开成相同值；不要硬编码开发团队前缀。新增能力后从主 App Scheme 重新 Run，安装完整 App 与扩展。Python 框架与原生模块只放在宿主 `Frameworks`；各进程有独立资源目录。iOS / visionOS 模块使用 `.fwork` / `.origin` 指针加载，不在扩展中保留 `.so`，遵循 [Python 官方 iOS 嵌入布局](https://docs.python.org/3.13/using/ios.html)。打包使用父 App 的签名身份，在修改资源后重新签名各扩展并保留 entitlements。
+三个平台的主 App、Safari 和 Share 扩展均使用 Live Streamers Company Limited（Team ID `RU65Z7A2UV`）自动签名，主 App 的 Bundle ID 为 `com.livestreamers.Downloader`，两个扩展分别使用 `.Extension` 和 `.Share` 后缀。安装新团队的版本后，需要重新启用 Safari 扩展并同步 Instagram 登录。旧团队 App Group 中的下载任务、文件和设置仍属于旧版。登录共享组为 `$(AppIdentifierPrefix)com.livestreamers.Downloader.instagram-session`，Info 中的 `DownloaderKeychainAccessGroup` 必须展开成相同值；不要硬编码开发团队前缀。新增能力后从主 App Scheme 重新 Run，安装完整 App 与扩展。Python 框架与原生模块只放在宿主 `Frameworks`；各进程有独立资源目录。iOS / visionOS 模块使用 `.fwork` / `.origin` 指针加载，不在扩展中保留 `.so`，遵循 [Python 官方 iOS 嵌入布局](https://docs.python.org/3.13/using/ios.html)。打包使用父 App 的签名身份，在修改资源后重新签名各扩展并保留 entitlements。
 
 请运行上表中的主 App Scheme，它会在嵌入扩展后为所有进程打包运行时。标准库、第三方包和解析脚本分别位于 `python`、`python-packages`、`python-bootstrap`，避免 Mac 构建卷把 `Python` 与 `python` 合并后在 iPhone 上失效。打包和原生启动检查都按目录实际名称核验大小写；缺少组件会明确指出原因。
 
