@@ -133,6 +133,9 @@
   "instagramSessionNotSynced": {
     "message": "ログイン情報は未同期です"
   },
+  "syncingInstagramSession": {
+    "message": "同期中…"
+  },
   "syncInstagramSession": {
     "message": "Instagram のログイン情報を同期"
   },

@@ -133,6 +133,9 @@
   "instagramSessionNotSynced": {
     "message": "尚未同步登入"
   },
+  "syncingInstagramSession": {
+    "message": "正在同步…"
+  },
   "syncInstagramSession": {
     "message": "同步 Instagram 登入"
   },

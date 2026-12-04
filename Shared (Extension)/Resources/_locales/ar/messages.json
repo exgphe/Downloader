@@ -133,6 +133,9 @@
   "instagramSessionNotSynced": {
     "message": "لم تتم مزامنة تسجيل الدخول"
   },
+  "syncingInstagramSession": {
+    "message": "جارٍ المزامنة…"
+  },
   "syncInstagramSession": {
     "message": "مزامنة تسجيل الدخول إلى Instagram"
   },

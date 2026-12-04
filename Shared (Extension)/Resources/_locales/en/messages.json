@@ -133,6 +133,9 @@
   "instagramSessionNotSynced": {
     "message": "Login has not been synced"
   },
+  "syncingInstagramSession": {
+    "message": "Syncing…"
+  },
   "syncInstagramSession": {
     "message": "Sync Instagram login"
   },

@@ -9,23 +9,25 @@ const photosDot = document.getElementById("photos-dot");
 const videoStatus = document.getElementById("video-status");
 const videoDot = document.getElementById("video-dot");
 
-try {
-    const result = await browser.runtime.sendMessage({type: "nativeStatus"});
-    if (["macOS", "iOS", "visionOS"].includes(result?.platform)) {
-        document.documentElement.dataset.platform = result.platform;
+async function loadNativeStatus() {
+    try {
+        const result = await browser.runtime.sendMessage({type: "nativeStatus"});
+        if (["macOS", "iOS", "visionOS"].includes(result?.platform)) {
+            document.documentElement.dataset.platform = result.platform;
+        }
+        const authorization = result?.photosAuthorization;
+        const labels = {authorized: "photosReady", limited: "photosReady", notDetermined: "photosFirstSave", denied: "photosDenied", restricted: "photosRestricted"};
+        photosStatus.textContent = result?.ok ? t(labels[authorization] || "photosFirstSave") : result?.error || t("nativeUnavailable");
+        photosDot.dataset.status = result?.ok && ["authorized", "limited"].includes(authorization) ? "ready" : result?.ok && authorization === "notDetermined" ? "pending" : "blocked";
+        const videoEngine = result?.videoEngine;
+        videoStatus.textContent = result?.ok && videoEngine?.available
+            ? (videoEngine.version ? t("videoEngineVersion", String(videoEngine.version)) : t("videoEngineReady"))
+            : videoEngine?.error || result?.error || t("videoEngineUnavailable");
+        videoDot.dataset.status = result?.ok && videoEngine?.available ? "ready" : "blocked";
+    } catch {
+        photosStatus.textContent = videoStatus.textContent = t("nativeUnavailable");
+        photosDot.dataset.status = videoDot.dataset.status = "blocked";
     }
-    const authorization = result?.photosAuthorization;
-    const labels = {authorized: "photosReady", limited: "photosReady", notDetermined: "photosFirstSave", denied: "photosDenied", restricted: "photosRestricted"};
-    photosStatus.textContent = result?.ok ? t(labels[authorization] || "photosFirstSave") : result?.error || t("nativeUnavailable");
-    photosDot.dataset.status = result?.ok && ["authorized", "limited"].includes(authorization) ? "ready" : result?.ok && authorization === "notDetermined" ? "pending" : "blocked";
-    const videoEngine = result?.videoEngine;
-    videoStatus.textContent = result?.ok && videoEngine?.available
-        ? (videoEngine.version ? t("videoEngineVersion", String(videoEngine.version)) : t("videoEngineReady"))
-        : videoEngine?.error || result?.error || t("videoEngineUnavailable");
-    videoDot.dataset.status = result?.ok && videoEngine?.available ? "ready" : "blocked";
-} catch {
-    photosStatus.textContent = videoStatus.textContent = t("nativeUnavailable");
-    photosDot.dataset.status = videoDot.dataset.status = "blocked";
 }
 
 const sessionStatus = document.getElementById("instagram-status");
@@ -44,14 +46,24 @@ function showSessionError(error) {
     sessionError.textContent = t(key);
     sessionError.hidden = false;
 }
+let sessionActionStarted = false;
+let sessionChanged = false;
 async function sessionAction(action) {
+    sessionActionStarted = true;
     syncButton.disabled = forgetButton.disabled = true;
     sessionError.hidden = true;
-    try { await action(); }
+    try {
+        await action();
+        sessionChanged = true;
+    }
     catch (error) { showSessionError(error); }
-    finally { syncButton.disabled = forgetButton.disabled = false; }
+    finally {
+        syncButton.textContent = t("syncInstagramSession");
+        syncButton.disabled = forgetButton.disabled = false;
+    }
 }
 syncButton.addEventListener("click", () => sessionAction(async () => {
+    syncButton.textContent = t("syncingInstagramSession");
     // Reading credentials happens only inside this explicit click handler.
     const cookies = await globalThis.DownloaderInstagramSession.readSession(browser.cookies);
     const result = await browser.runtime.sendMessage({type: "importInstagramSession", cookies});
@@ -60,8 +72,14 @@ syncButton.addEventListener("click", () => sessionAction(async () => {
 forgetButton.addEventListener("click", () => sessionAction(async () => {
     showSession(await browser.runtime.sendMessage({type: "clearInstagramSession"}));
 }));
-try { showSession(await browser.runtime.sendMessage({type: "instagramSession"})); }
-catch (error) {
-    sessionStatus.textContent = t("instagramSessionUnavailable");
-    showSessionError(error);
+async function loadSessionStatus() {
+    try {
+        const result = await browser.runtime.sendMessage({type: "instagramSession"});
+        if (!sessionChanged) showSession(result);
+    } catch (error) {
+        if (sessionChanged) return;
+        sessionStatus.textContent = t("instagramSessionUnavailable");
+        if (!sessionActionStarted) showSessionError(error);
+    }
 }
+await Promise.all([loadNativeStatus(), loadSessionStatus()]);

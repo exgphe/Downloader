@@ -47,6 +47,6 @@ struct HEVCConversionSettingsView: View {
             }
         }
         .frame(minWidth: 310, idealWidth: 460, minHeight: 400)
-        .onChange(of: settings) { settings in HEVCConversionPreferences.save(settings) }
+        .onChange(of: settings) { _, newSettings in HEVCConversionPreferences.save(newSettings) }
     }
 }

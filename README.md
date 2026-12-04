@@ -106,7 +106,7 @@ xcrun swiftc -parse-as-library -module-cache-path /tmp/downloader-layout-modules
 Instagram 的下载按钮位于完整「发送图标＋计数」右侧；检查包含可点击计数、独立数字和延迟加载计数，确保不会将图标与数字拆开。
 X 检查覆盖四图帖、混合帖及视频帖的分享按钮右侧位置，并点击真实 content script 验证原图请求，排除视频封面和引用帖。
 
-扩展弹窗使用原生返回的平台信息：visionOS 宽度 480px，配合更大的文字和按钮；macOS / iOS 宽度 350px。全部 11 种语言（含阿拉伯语从右到左布局）与长错误消息的 WebKit 检查：
+在 iOS 上，扩展内容随 Safari 面板宽度排版，使用页面的纵向滚动。macOS 弹窗宽度为 350px，visionOS 为 480px，并使用较大的文字和按钮。以下 WebKit 检查覆盖全部 11 种语言、阿拉伯语从右到左布局及长错误消息。
 
 ```sh
 xcrun swiftc -parse-as-library -module-cache-path /tmp/downloader-popup-modules \

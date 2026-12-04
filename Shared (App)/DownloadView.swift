@@ -9,7 +9,9 @@ import UIKit
 
 @MainActor
 struct DownloadView: View {
+#if os(macOS)
     @Environment(\.scenePhase) private var scenePhase
+#endif
     @ObservedObject private var center = DownloadCenter.shared
     @State private var link = ""
     @AppStorage("downloadDestination") private var destination: DownloadDestination = .photos
@@ -46,11 +48,9 @@ struct DownloadView: View {
             }
         }
 #else
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
-                refreshInstagramSession()
-                Task { await center.recoverBackgroundTransfers() }
-            }
+        .onReceive(NotificationCenter.default.publisher(for: UIScene.didActivateNotification)) { _ in
+            refreshInstagramSession()
+            Task { await center.recoverBackgroundTransfers() }
         }
 #endif
         .alert("Unable to download", isPresented: Binding(

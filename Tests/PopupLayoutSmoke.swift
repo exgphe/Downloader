@@ -10,8 +10,8 @@ final class PopupLayoutSmoke: NSObject, WKNavigationDelegate {
     private var window: NSWindow!
     private var root: URL!
     private var output: URL!
-    private var cases: [(String, String, Bool)] = []
-    private var current = ("", "", false)
+    private var cases: [(locale: String, platform: String, failure: Bool, viewport: Int)] = []
+    private var current = (locale: "", platform: "", failure: false, viewport: 0)
     private var count = 0
 
     static func main() {
@@ -30,8 +30,11 @@ final class PopupLayoutSmoke: NSObject, WKNavigationDelegate {
         root = URL(fileURLWithPath: CommandLine.arguments[1])
         output = URL(fileURLWithPath: CommandLine.arguments[2])
         for locale in ["en", "ar", "de", "es", "fr", "hi", "ja", "ko", "pt_BR", "zh_CN", "zh_TW"] {
-            for platform in ["macOS", "iOS", "visionOS"] { cases.append((locale, platform, false)) }
-            cases.append((locale, "visionOS", true))
+            cases.append((locale, "macOS", false, 600))
+            cases.append((locale, "iOS", false, 430)) // iPhone 15 Pro Max in portrait
+            cases.append((locale, "iOS", true, 320))
+            cases.append((locale, "visionOS", false, 600))
+            cases.append((locale, "visionOS", true, 600))
         }
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 650), styleMask: [.borderless], backing: .buffered, defer: false)
         window.orderFront(nil)
@@ -42,7 +45,7 @@ final class PopupLayoutSmoke: NSObject, WKNavigationDelegate {
     private func next() throws {
         guard !cases.isEmpty else { snapshot(); return }
         current = cases.removeFirst()
-        let (locale, platform, failure) = current
+        let (locale, platform, failure, viewport) = current
         let config = WKWebViewConfiguration()
         let messages = try read("Shared (Extension)/Resources/_locales/\(locale)/messages.json")
         let fixture = """
@@ -63,7 +66,8 @@ final class PopupLayoutSmoke: NSObject, WKNavigationDelegate {
         script += "\n(async () => {\n" + (try read("Shared (Extension)/Resources/popup.js"))
             .replacingOccurrences(of: "import \"./instagram-session.js\";", with: "") + "\nwindow.popupReady = true; })();"
         config.userContentController.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
-        webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 600, height: 650), configuration: config)
+        window.setContentSize(NSSize(width: viewport, height: 650))
+        webView = WKWebView(frame: NSRect(x: 0, y: 0, width: viewport, height: 650), configuration: config)
         webView.navigationDelegate = self
         window.contentView = webView
         let html = try read("Shared (Extension)/Resources/popup.html")
@@ -78,7 +82,7 @@ final class PopupLayoutSmoke: NSObject, WKNavigationDelegate {
     }
 
     private func verify() {
-        let width = current.1 == "visionOS" ? 480 : 350
+        let width = current.platform == "iOS" ? current.viewport : current.platform == "visionOS" ? 480 : 350
         let report = """
         (() => {
             const html = document.documentElement, body = document.body, box = body.getBoundingClientRect();
@@ -89,16 +93,21 @@ final class PopupLayoutSmoke: NSObject, WKNavigationDelegate {
             }).map(el => el.id || el.tagName);
             const buttons = [...document.querySelectorAll('.session-actions button')];
             const spatialButtons = html.dataset.platform !== 'visionOS' || buttons.every(b => b.getBoundingClientRect().height >= 44);
+            const card = document.querySelector('.status-card').getBoundingClientRect();
+            const iosSheet = html.dataset.platform !== 'iOS' || (
+                Math.abs(card.left - (window.innerWidth - card.right)) <= 1 &&
+                html.scrollWidth <= window.innerWidth && body.scrollHeight <= body.clientHeight + 1);
             return {ready: window.popupReady === true, width: html.getBoundingClientRect().width, bodyWidth: box.width,
                 direction: getComputedStyle(html).direction, iconLoaded: document.querySelector('.mark img').naturalWidth > 0,
-                overflow, spatialButtons, scrollable: body.scrollHeight <= body.clientHeight || getComputedStyle(body).overflowY === 'auto'};
+                overflow, spatialButtons, iosSheet, scrollable: body.scrollHeight <= body.clientHeight || getComputedStyle(body).overflowY === 'auto'};
         })()
         """
         webView.evaluateJavaScript(report) { result, error in
             guard error == nil, let report = result as? [String: Any], report["ready"] as? Bool == true,
                   report["width"] as? Int == width, report["bodyWidth"] as? Int == width,
                   (report["overflow"] as? [String])?.isEmpty == true, report["spatialButtons"] as? Bool == true,
-                  report["direction"] as? String == (self.current.0 == "ar" ? "rtl" : "ltr"),
+                  report["iosSheet"] as? Bool == true,
+                  report["direction"] as? String == (self.current.locale == "ar" ? "rtl" : "ltr"),
                   report["iconLoaded"] as? Bool == true,
                   report["scrollable"] as? Bool == true else {
                 print("Popup failed \(self.current): \(String(describing: result)) \(String(describing: error))"); exit(1)

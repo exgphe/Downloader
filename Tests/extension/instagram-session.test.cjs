@@ -150,6 +150,7 @@ async function popup(cookieAPI, options = {}) {
         runtime: {sendMessage: async message => {
             messages.push(normalized(message));
             if (message.type === 'nativeStatus') {
+                if (options.nativeWait) await options.nativeWait;
                 if (options.nativeError) throw new Error('Native extension unavailable');
                 return {ok: true, platform: options.platform, photosAuthorization: 'authorized', videoEngine: {available: true}};
             }
@@ -163,9 +164,28 @@ async function popup(cookieAPI, options = {}) {
         console: Object.fromEntries(['log', 'info', 'warn', 'error', 'debug'].map(level => [level, (...args) => logs.push(args)]))
     });
     vm.runInContext(resource('instagram-session.js'), context);
-    await vm.runInContext('(async () => {\n' + resource('popup.js').replace(/^import .*;\n?/gm, '') + '\n})()', context);
-    return {elements, messages, logs, document, documentCookieReads: () => documentCookieReads, storageAccesses: () => storageAccesses};
+    const ready = vm.runInContext('(async () => {\n' + resource('popup.js').replace(/^import .*;\n?/gm, '') + '\n})()', context);
+    if (!options.nativeWait) await ready;
+    return {ready, elements, messages, logs, document, documentCookieReads: () => documentCookieReads, storageAccesses: () => storageAccesses};
 }
+
+test('the first sync click works during startup and a stale status cannot undo its result', async () => {
+    let finishNative, finishStatus;
+    const nativeWait = new Promise(resolve => { finishNative = resolve; });
+    const statusResponse = new Promise(resolve => { finishStatus = resolve; });
+    const ui = await popup({getAll: async () => [cookie()]}, {nativeWait, statusResponse});
+    const button = ui.elements.get('sync-instagram');
+    const action = button.listeners.click();
+    assert.equal(button.disabled, true);
+    assert.equal(button.textContent, 'syncingInstagramSession');
+    await action;
+    assert.equal(ui.elements.get('instagram-status').textContent, 'instagramSessionReady');
+    finishStatus({ok: true, instagramSession: {hasSession: false}});
+    finishNative();
+    await ui.ready;
+    assert.equal(ui.elements.get('instagram-status').textContent, 'instagramSessionReady');
+    assert.equal(button.disabled, false);
+});
 
 test('popup selects visionOS layout from native platform without reading cookies', async () => {
     for (const platform of ['visionOS', 'iOS', 'macOS', undefined, 'unexpected']) {

@@ -133,6 +133,9 @@
   "instagramSessionNotSynced": {
     "message": "लॉगिन अभी सिंक नहीं हुआ"
   },
+  "syncingInstagramSession": {
+    "message": "सिंक हो रहा है…"
+  },
   "syncInstagramSession": {
     "message": "Instagram लॉगिन सिंक करें"
   },

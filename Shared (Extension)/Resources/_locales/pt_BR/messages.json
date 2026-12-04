@@ -133,6 +133,9 @@
   "instagramSessionNotSynced": {
     "message": "Sessão não sincronizada"
   },
+  "syncingInstagramSession": {
+    "message": "Sincronizando…"
+  },
   "syncInstagramSession": {
     "message": "Sincronizar sessão do Instagram"
   },

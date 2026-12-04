@@ -133,6 +133,9 @@
   "instagramSessionNotSynced": {
     "message": "로그인 정보가 동기화되지 않았습니다"
   },
+  "syncingInstagramSession": {
+    "message": "동기화 중…"
+  },
   "syncInstagramSession": {
     "message": "Instagram 로그인 정보 동기화"
   },
